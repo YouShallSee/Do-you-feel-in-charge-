@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Do you feel in charge?</title>
+  <style>
+    body {
+      background: #000;
+      color: #8ee100;
+      font-family: monospace;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      text-align: center;
+    }
+    h1 {
+      color: #8ee100;
+      font-size: 1.5rem;
+    }
+    .question {
+      margin: 20px 0;
+      color: #fff;
+      font-size: 1.1rem;
+      min-height: 60px;
+    }
+    input[type=text] {
+      background: #000;
+      border: 1px solid #8ee100;
+      color: #8ee100;
+      padding: 10px;
+      width: 80%;
+      font-size: 1rem;
+      outline: none;
+      display: none;
+    }
+    button {
+      background: #8ee100;
+      color: #000;
+      border: none;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1rem;
+      display: none;
+    }
+    .feedback {
+      margin-top: 20px;
+      font-size: 1rem;
+      color: #8ee100;
+      min-height: 40px;
+    }
+    .shutdown {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000;
+      color: #8ee100;
+      font-size: 2rem;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 20px;
+    }
+    .shutdown.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>DO YOU FEEL IN CHARGE?</h1>
+    <div id="clue" class="question">PRESS ENTER.</div>
+    <input type="text" id="answer" placeholder="..." />
+    <button id="send">Enviar</button>
+    <div id="feedback" class="feedback"></div>
+  </div>
+
+  <div class="shutdown" id="shutdown">
+    <div id="shutdownText"></div>
+  </div>
+
+<script>
+const qa = [
+  { q: "Arizona, 1990. Entre poeira e silêncio, havia um nome sussurrado como se fosse maldição. Quem era?", a: "JOENNE" },
+  { q: "Das terras distantes, forjei impérios com ferro e cruz, mas no deserto o vento levou meu domínio. Quem fomos?", a: "ESPANHOIS" },
+  { q: "Um colosso de pedra erguido sob o sol ardente, não para proteger, mas para vigiar. Qual símbolo repousa em seus alicerces?", a: "COLISEU" },
+  { q: "Filhos de dois mundos, vestidos de sombras e ambição, moldaram o futuro em juramentos quebrados. Quem são eles?", a: "OMEGAS E ALPHAS" },
+  { q: "Na noite em que as tochas se apagaram, a herança não foi ouro nem terra, mas algo mais profundo. O que restou?", a: "SEGREDOS" }
+];
+
+const sarcasticWins = [
+  "Finalmente... até que não é tão burro assim.",
+  "Ah, conseguiu o óbvio. Quer um troféu?",
+  "Olha só, um lampejo de inteligência. Não se acostume.",
+  "Parabéns, acertou. Milagre acontece.",
+  "Impressionante, não errou dessa vez."
+];
+
+const ironicFails = [
+  "Errado. Ridículo.",
+  "Nem perto. Já pensou em usar o cérebro?",
+  "Você jura que tentou? Patético.",
+  "Mais um erro. Está se superando na mediocridade.",
+  "Com esse nível de burrice, vai longe... pro fracasso."
+];
+
+let idx = -1;
+const clue = document.getElementById("clue");
+const answer = document.getElementById("answer");
+const send = document.getElementById("send");
+const feedback = document.getElementById("feedback");
+const shutdown = document.getElementById("shutdown");
+const shutdownText = document.getElementById("shutdownText");
+
+// normaliza acentos e maiúsculas
+function norm(s){
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^A-Z0-9 ]/ig,"")
+    .trim().toUpperCase();
+}
+
+// efeito de digitação
+function typeText(el, text, callback){
+  el.textContent = "";
+  let i = 0;
+  function typing(){
+    if(i < text.length){
+      el.textContent += text.charAt(i);
+      i++;
+      setTimeout(typing, 40);
+    } else if(callback){
+      callback();
+    }
+  }
+  typing();
+}
+
+function nextQuestion(){
+  idx++;
+  if(idx < qa.length){
+    typeText(clue, qa[idx].q, ()=>{
+      answer.style.display="inline-block";
+      send.style.display="inline-block";
+      answer.value="";
+      answer.focus();
+      feedback.textContent = "";
+    });
+  } else {
+    showShutdown();
+  }
+}
+
+function checkAnswer(){
+  const u = norm(answer.value);
+  const c = norm(qa[idx].a);
+  if(u === c){
+    feedback.textContent = sarcasticWins[Math.floor(Math.random()*sarcasticWins.length)];
+    if(idx === qa.length - 1){
+      setTimeout(showShutdown, 1500);
+    } else {
+      setTimeout(nextQuestion, 1500);
+    }
+  } else {
+    feedback.textContent = ironicFails[Math.floor(Math.random()*ironicFails.length)];
+  }
+}
+
+function showShutdown(){
+  document.querySelector(".container").style.display = "none";
+  shutdown.classList.add("show");
+  typeText(shutdownText, "NOT YET!\nSee you later, bye.");
+}
+
+document.addEventListener("keydown", e=>{
+  if(e.key === "Enter"){
+    if(idx === -1){
+      nextQuestion();
+    } else {
+      checkAnswer();
+    }
+  }
+});
+
+send.addEventListener("click", checkAnswer);
+</script>
+</body>
+</html>
